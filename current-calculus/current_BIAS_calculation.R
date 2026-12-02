@@ -193,12 +193,14 @@ df_pp_haul |> group_by(HaulNumber) |> summarise(sumx=round(sum(pp_haul),5)) |>
 # SIGMA CALCULATIONS
 # ================================
 
+TS_cod<-as.numeric(df_TS |> filter(species==126436) |> select(TS))
 
-# Add species specific TS values to pp_haul table
+# Add species specific TS values (see TSvalues.xlsx at the root of the repo) to pp_haul table
 df_pp_haul_wTS<-df_pp_haul |> 
   mutate(species=as.numeric(species)) |> 
   left_join(df_TS) |> 
-  select(TS, everything())
+  select(TS, everything()) |>
+  mutate(TS=ifelse(is.na(TS)==T,TS_cod,TS)) # All other species will get the same TS as cod
 
 filter(df_pp_haul_wTS, is.na(TS)==T) # This is empty if all species are assigned with TS-value
 #View(df_pp_haul_wTS |> filter(is.na(TS)==T))
